@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spinnerei Tössstrasse 39 – Umnutzung Wohnen | Dost Architektur GmbH</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+
+  @font-face{
+    font-family:"Dost Serif";
+    src:url(data:font/opentype;base64,{{FONT_B64}}) format("opentype");
+    font-weight:700;
+    font-style:normal;
+    font-display:swap;
+  }
+
+  :root{
+    --accent:#eb736e;
+    --accent-soft:#fbeae8;
+    --accent-line:rgba(235,115,110,0.35);
+    --ink:#1d1d1f;
+    --ink-2:#6e6e73;
+    --ink-3:#a1a1a6;
+    --bg:#ffffff;
+    --bg-2:#f5f5f7;
+    --bg-3:#fbfbfc;
+    --hair:#e5e5e7;
+    --ok:#3f9d6e;
+    --ok-soft:#e9f5ee;
+    --warn:#e2a23e;
+    --warn-soft:#fbf1e0;
+    --crit:var(--accent);
+    --crit-soft:var(--accent-soft);
+    --radius:20px;
+    --radius-s:12px;
+    --shadow:0 1px 2px rgba(0,0,0,.03), 0 12px 32px rgba(0,0,0,.05);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .serif{font-family:"Dost Serif",Georgia,serif;}
+
+  /* ---------- reveal-on-scroll ---------- */
+  .reveal{
+    opacity:0;
+    transform:translateY(22px);
+    transition:opacity .9s var(--ease), transform .9s var(--ease);
+  }
+  .reveal.in{opacity:1;transform:translateY(0);}
+  .reveal-stagger > *{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .7s var(--ease), transform .7s var(--ease);
+  }
+  .reveal-stagger.in > *{opacity:1;transform:translateY(0);}
+  .reveal-stagger.in > *:nth-child(1){transition-delay:.02s;}
+  .reveal-stagger.in > *:nth-child(2){transition-delay:.11s;}
+  .reveal-stagger.in > *:nth-child(3){transition-delay:.20s;}
+  .reveal-stagger.in > *:nth-child(4){transition-delay:.29s;}
+  .reveal-stagger.in > *:nth-child(5){transition-delay:.38s;}
+  .reveal-stagger.in > *:nth-child(6){transition-delay:.47s;}
+
+  @media(prefers-reduced-motion:reduce){
+    .reveal,.reveal-stagger > *{opacity:1 !important;transform:none !important;transition:none !important;}
+    html{scroll-behavior:auto;}
+  }
+
+  /* ---------- Hero / Header ---------- */
+  header{
+    position:relative;
+    padding:15vh 40px 12vh;
+    max-width:1180px;
+    margin:0 auto;
+    overflow:hidden;
+  }
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.10em;
+    text-transform:uppercase;
+    color:var(--ink-2);
+    margin-bottom:28px;
+    opacity:0;
+    animation:fadeUp .8s var(--ease) .1s forwards;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+  header h1{
+    font-family:"Dost Serif",Georgia,serif;
+    font-weight:700;
+    color:var(--accent);
+    font-size:clamp(38px,6vw,74px);
+    line-height:1.04;
+    letter-spacing:-.01em;
+    max-width:920px;
+    opacity:0;
+    animation:fadeUp .9s var(--ease) .22s forwards;
+  }
+  .header-meta{
+    margin-top:26px;
+    font-size:15px;
+    color:var(--ink-2);
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 10px;
+    opacity:0;
+    animation:fadeUp .9s var(--ease) .38s forwards;
+  }
+  .header-meta .sep{color:var(--ink-3);}
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(16px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  /* ---------- Map ---------- */
+  .map-wrap{
+    max-width:1180px;
+    margin:0 auto 0;
+    padding:0 40px;
+  }
+  #map{
+    width:100%;
+    height:340px;
+    border-radius:var(--radius);
+    filter:saturate(.35) contrast(1.02);
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- Alert ---------- */
+  .alert-wrap{
+    max-width:1180px;
+    margin:28px auto 0;
+    padding:0 40px;
+  }
+  .alert{
+    background:var(--crit-soft);
+    color:#9c332e;
+    border-radius:var(--radius-s);
+    padding:16px 22px;
+    font-size:14.5px;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    line-height:1.5;
+  }
+  .alert .ico{
+    width:20px;height:20px;flex-shrink:0;color:var(--accent);
+  }
+
+  /* ---------- Layout ---------- */
+  main{
+    max-width:1180px;
+    margin:0 auto;
+    padding:64px 40px 40px;
+  }
+  section{margin-bottom:130px;}
+  .section-head{margin-bottom:40px;max-width:760px;}
+  h2{
+    font-family:"Dost Serif",Georgia,serif;
+    font-weight:700;
+    color:var(--accent);
+    font-size:clamp(28px,3.6vw,42px);
+    letter-spacing:-.01em;
+    margin-bottom:12px;
+    line-height:1.12;
+  }
+  .section-sub{
+    font-size:15.5px;
+    color:var(--ink-2);
+    line-height:1.55;
+  }
+
+  /* ---------- Lösungskarten ---------- */
+  .loesungen-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+  }
+  @media(max-width:900px){.loesungen-grid{grid-template-columns:1fr;}}
+  .karte{
+    background:var(--bg-3);
+    border:1px solid var(--hair);
+    border-radius:var(--radius);
+    padding:30px 26px;
+    display:flex;
+    flex-direction:column;
+    transition:transform .45s var(--ease), box-shadow .45s var(--ease), border-color .45s var(--ease);
+  }
+  .karte:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:transparent;}
+  .karte.empfehlung{background:linear-gradient(180deg,var(--accent-soft),var(--bg-3) 60%);}
+  .karte-label{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:16px;
+  }
+  .karte-label .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+  .karte.empfehlung .karte-label{color:var(--accent);}
+  .karte.empfehlung .karte-label .dot{background:var(--accent);}
+  .karte.neutral .karte-label{color:var(--ink-2);}
+  .karte.neutral .karte-label .dot{background:var(--ink-3);}
+  .karte.schwach .karte-label{color:var(--ink-3);}
+  .karte.schwach .karte-label .dot{background:var(--ink-3);}
+  .karte-nummer{
+    font-size:12.5px;
+    color:var(--ink-2);
+    margin-bottom:6px;
+    font-weight:500;
+  }
+  .karte h3{
+    font-size:19px;
+    font-weight:650;
+    letter-spacing:-.005em;
+    margin-bottom:12px;
+    line-height:1.32;
+  }
+  .karte-kern{
+    font-size:14.5px;
+    color:var(--ink-2);
+    margin-bottom:20px;
+    flex-grow:1;
+    line-height:1.55;
+  }
+  .karte button{
+    align-self:flex-start;
+    background:transparent;
+    border:1px solid var(--ink);
+    color:var(--ink);
+    border-radius:100px;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:600;
+    padding:9px 18px;
+    cursor:pointer;
+    transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease);
+  }
+  .karte button:hover,
+  .karte button.aktiv{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  .karte button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .karte-details-outer{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .55s var(--ease);
+  }
+  .karte-details-outer.offen{grid-template-rows:1fr;}
+  .karte-details{
+    overflow:hidden;
+    min-height:0;
+  }
+  .karte-details-inner{
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid var(--hair);
+    font-size:13.5px;
+    color:var(--ink-2);
+  }
+  .karte-details-inner p{margin-bottom:12px;line-height:1.6;}
+  .karte-details-inner strong{color:var(--ink);font-weight:650;}
+
+  /* ---------- Accordion ---------- */
+  .acc{
+    background:var(--bg-3);
+    border:1px solid var(--hair);
+    border-radius:var(--radius-s);
+    margin-bottom:10px;
+    display:flex;
+    overflow:hidden;
+    transition:border-color .3s var(--ease);
+  }
+  .acc.offen{border-color:transparent;box-shadow:var(--shadow);}
+  .acc-streifen{width:4px;flex-shrink:0;}
+  .streifen-rot{background:var(--crit);}
+  .streifen-orange{background:var(--warn);}
+  .streifen-gruen{background:var(--ok);}
+  .acc-body{flex-grow:1;min-width:0;}
+  .acc-kopf{
+    width:100%;
+    background:none;
+    border:none;
+    font-family:inherit;
+    text-align:left;
+    padding:20px 24px;
+    cursor:pointer;
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    transition:background .2s var(--ease);
+  }
+  .acc-kopf:hover{background:rgba(0,0,0,.015);}
+  .acc-kopf:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .acc-titel{
+    font-size:12.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.07em;
+    color:var(--ink);
+    flex-shrink:0;
+    min-width:140px;
+  }
+  .acc-kern{
+    font-size:15px;
+    font-weight:500;
+    color:var(--ink);
+    flex-grow:1;
+    line-height:1.5;
+  }
+  .acc-pfeil{
+    font-size:13px;
+    color:var(--ink-3);
+    flex-shrink:0;
+    transition:transform .35s var(--ease);
+  }
+  .acc.offen .acc-pfeil{transform:rotate(90deg);color:var(--accent);}
+  .acc-inhalt-outer{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .5s var(--ease);
+  }
+  .acc.offen .acc-inhalt-outer{grid-template-rows:1fr;}
+  .acc-inhalt{overflow:hidden;min-height:0;}
+  .acc-inhalt-inner{
+    padding:0 24px 26px;
+    font-size:14.5px;
+    color:var(--ink-2);
+  }
+  .acc-inhalt-inner h4{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink);
+    margin:18px 0 8px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .acc-inhalt-inner h4:first-child{margin-top:2px;}
+  .acc-inhalt-inner p{margin-bottom:12px;line-height:1.65;}
+  .acc-inhalt-inner ul,.acc-inhalt-inner ol{margin:0 0 12px 20px;}
+  .acc-inhalt-inner li{margin-bottom:7px;line-height:1.6;}
+  .acc-inhalt-inner strong{color:var(--ink);font-weight:650;}
+
+  /* ---------- Diagramme ---------- */
+  .diagramme-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+  }
+  @media(max-width:900px){.diagramme-grid{grid-template-columns:1fr;}}
+  .diagramm{
+    background:var(--bg-3);
+    border:1px solid var(--hair);
+    border-radius:var(--radius);
+    padding:26px 28px 22px;
+  }
+  .diagramm.breit{grid-column:1 / -1;}
+  .diagramm h3{
+    font-size:15.5px;
+    font-weight:650;
+    margin-bottom:4px;
+  }
+  .diagramm .d-sub{
+    font-size:12.5px;
+    color:var(--ink-2);
+    margin-bottom:18px;
+  }
+  .diagramm svg{width:100%;height:auto;display:block;}
+  .svg-legende{
+    display:flex;
+    gap:10px 24px;
+    flex-wrap:wrap;
+    font-size:12px;
+    color:var(--ink-2);
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--hair);
+  }
+  .svg-legende span{display:flex;align-items:center;gap:7px;}
+  .leg-swatch{width:11px;height:11px;flex-shrink:0;display:inline-block;border-radius:3px;}
+  .leg-swatch.rund{border-radius:50%;}
+  .leg-swatch.linie{width:22px;height:3px;border-radius:2px;background:var(--ink);}
+
+  .draw-line{
+    stroke-dasharray:2000;
+    stroke-dashoffset:2000;
+    transition:stroke-dashoffset 1.6s var(--ease);
+  }
+  .diagramm.in .draw-line{stroke-dashoffset:0;}
+  .draw-fade{
+    opacity:0;
+    transform:scale(.92);
+    transform-box:fill-box;
+    transform-origin:center;
+    transition:opacity .8s var(--ease), transform .8s var(--ease);
+  }
+  .diagramm.in .draw-fade{opacity:1;transform:scale(1);}
+  .bar-grow{
+    transform:scaleX(0);
+    transform-box:fill-box;
+    transform-origin:left;
+    transition:transform 1.1s var(--ease);
+  }
+  .diagramm.in .bar-grow{transform:scaleX(1);}
+  .bar-grow.d1{transition-delay:.05s;}
+  .bar-grow.d2{transition-delay:.22s;}
+  .bar-grow.d3{transition-delay:.39s;}
+  .fade-in-txt{
+    opacity:0;
+    transition:opacity .6s var(--ease);
+  }
+  .diagramm.in .fade-in-txt{opacity:1;}
+  .fade-in-txt.d1{transition-delay:.5s;}
+  .fade-in-txt.d2{transition-delay:.7s;}
+  .fade-in-txt.d3{transition-delay:.9s;}
+
+  /* ---------- Risikoliste ---------- */
+  .risiko-acc{margin-bottom:10px;}
+  .risiko-acc .acc-titel{min-width:0;}
+  .risiko-punkt{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    margin-bottom:10px;
+    font-size:14.5px;
+    line-height:1.55;
+  }
+  .status-punkt{
+    width:8px;height:8px;border-radius:50%;
+    flex-shrink:0;
+    margin-top:7px;
+  }
+  .sp-rot{background:var(--crit);}
+  .sp-orange{background:var(--warn);}
+  .sp-gruen{background:var(--ok);}
+
+  /* ---------- Legende ---------- */
+  .legende{
+    display:flex;
+    gap:26px;
+    flex-wrap:wrap;
+    font-size:13px;
+    color:var(--ink-2);
+    margin-bottom:22px;
+  }
+  .legende span{display:flex;align-items:center;gap:8px;}
+  .leg-block{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+  footer{
+    border-top:1px solid var(--hair);
+    padding:32px 40px 60px;
+    font-size:12.5px;
+    color:var(--ink-3);
+    max-width:1180px;
+    margin:0 auto;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow"><span class="dot"></span>Dost Architektur GmbH</div>
+  <h1>Spinnerei Tössstrasse 39<br>Umnutzung Wohnen</h1>
+  <div class="header-meta">Rorbas ZH <span class="sep">·</span> Analyse Bestandsumnutzung <span class="sep">·</span> Juni 2026</div>
+</header>
+
+<div class="map-wrap reveal">
+  <div id="map" aria-label="Karte Standort Spinnerei Tössstrasse 39, Rorbas"></div>
+</div>
+
+<div class="alert-wrap reveal">
+  <div class="alert">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.29 3.86l-8.15 14.1A1.5 1.5 0 0 0 3.5 20.2h17a1.5 1.5 0 0 0 1.36-2.24l-8.15-14.1a1.5 1.5 0 0 0-2.72 0z"/></svg>
+    <span>Achtung: Wohnnutzung aktuell nicht zonenkonform (Gewerbezone). BZO-Teilrevision 2025 beachten – Vorwirkung prüfen.</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- ================= LÖSUNGEN ================= -->
+  <section>
+    <div class="section-head reveal">
+      <h2>Lösungsvorschläge Gesamtstrategie</h2>
+      <div class="section-sub">Sortiert vom vielversprechendsten zum schwächsten Ansatz</div>
+    </div>
+    <div class="loesungen-grid reveal-stagger">
+
+      <div class="karte empfehlung">
+        <span class="karte-label"><span class="dot"></span>Empfehlung</span>
+        <div class="karte-nummer">Lösung 1</div>
+        <h3>Hybrid: Bestand trägt, massive Trennwände sichern</h3>
+        <div class="karte-kern">Bestandstragwerk bleibt primär, Gewichtstausch bei den Deckenaufbauten, neue massive Trennwände alle 3 Achsen wirken dreifach als Tragwerk, Brandabschnitt und Schallschutz.</div>
+        <button onclick="toggleDetails(this,'det1')">Details einblenden</button>
+        <div class="karte-details-outer" id="det1-outer">
+          <div class="karte-details" id="det1">
+            <div class="karte-details-inner">
+              <p>Bestandstragwerk bleibt primär. Zementestriche raus, leichte Schallschutzaufbauten rein (Schüttung, Trockenestrich, Federdecke). Wohnungstrennwände alle 3 Achsen als neue massive bzw. schwer beplankte Wände: EI60, Schallschutz und Aussteifungsgewinn in einem, verfügungskonform (Ziffer 3). Säulen ab 3. OG sichtbar (Abbrandnachweis Eiche), EG bis 2. OG gekapselt wie Bestand, mit Option auf Freilegung wo der Nachweis gelingt. Neuer zentraler Fluchtwegkern, historisches Treppenhaus entlastet.</p>
+              <p><strong>Begründung:</strong> Minimale Eingriffe in geschützte Substanz, kontrolliertes Gewicht, jede neue Wand arbeitet dreifach, geringste Abhängigkeit von unbekannten Tragreserven, da Lastsaldo etwa neutral gehalten wird. Wirtschaftlich am robustesten.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="karte neutral">
+        <span class="karte-label"><span class="dot"></span>Alternative</span>
+        <div class="karte-nummer">Lösung 2</div>
+        <h3>Konsequente Sekundärstruktur (Variante A ausgebaut)</h3>
+        <div class="karte-kern">Neue Stahl- oder BSH-Struktur übernimmt alle Zusatzlasten, der Bestand wird museal entlastet und vollständig sichtbar gemacht.</div>
+        <button onclick="toggleDetails(this,'det2')">Details einblenden</button>
+        <div class="karte-details-outer" id="det2-outer">
+          <div class="karte-details" id="det2">
+            <div class="karte-details-inner">
+              <p>Neue Stahl-/BSH-Stützenstellung neben den Säulenreihen plus neue Deckenträger übernehmen alle Zusatzlasten; Bestand wird museal entlastet und vollständig sichtbar gemacht (auch unten).</p>
+              <p><strong>Begründung Rang 2:</strong> Denkmalpflegerisch die schönste Antwort und statisch am sichersten gegenüber unbekannten Reserven, aber: neue Fundamente, Doppelstruktur kostet Fläche (kritisch bei kleinen Wohnungen), deutlich höhere Kosten, und der Raumgewinn an Sichtbarkeit wird in möblierten 60-m²-Wohnungen nur teilweise erlebbar.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="karte schwach">
+        <span class="karte-label"><span class="dot"></span>Schwächste Option</span>
+        <div class="karte-nummer">Lösung 3</div>
+        <h3>Vollkapselung und schwerer Standardausbau (Variante B)</h3>
+        <div class="karte-kern">Alles einpacken, nasser Schallschutzaufbau, Deckenverstärkung wo nötig: baupraktisch bekannt, aber maximales Gewicht auf dem schwächsten Glied.</div>
+        <button onclick="toggleDetails(this,'det3')">Details einblenden</button>
+        <div class="karte-details-outer" id="det3-outer">
+          <div class="karte-details" id="det3">
+            <div class="karte-details-inner">
+              <p>Alles einpacken, nasser Schallschutzaufbau, Verstärkung der Decken (Aufdopplung/Stahl) wo nötig.</p>
+              <p><strong>Begründung Rang 3:</strong> Baupraktisch der bekannteste Weg, aber er addiert das meiste Gewicht auf das schwächste Glied, macht den Zeugniswert unsichtbar (gegen den Geist von Gutachten und Verfügung, auch wenn formal zulässig) und verliert in den ohnehin knappen Geschosshöhen am meisten lichte Höhe.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= THEMENBEREICHE ================= -->
+  <section>
+    <div class="section-head reveal">
+      <h2>Analyse nach Themenbereich</h2>
+      <div class="section-sub">Statusstreifen: Dost-Rot = kritisch / offen &nbsp;·&nbsp; Orange = mit Auflagen machbar &nbsp;·&nbsp; Grün = geklärt</div>
+    </div>
+
+    <div class="reveal-stagger">
+
+    <!-- Denkmalpflege -->
+    <div class="acc">
+      <div class="acc-streifen streifen-orange"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Denkmalpflege</span>
+          <span class="acc-kern">Tragwerk, Treppenanlage und Erscheinungsbild sind geschützt, doch die Verfügung erlaubt explizit sekundäre Tragstrukturen, massive Binnenwände und einen neuen Treppenhauskern.</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <h4>Was die Schutzverfügung (30.08.2023) konkret festlegt</h4>
+              <p><strong>Geschützt sind (Ziffer 2, Substanz):</strong></p>
+              <ul>
+                <li>Die Primärstruktur / das Tragwerk, explizit: Umfassungswände, <strong>Geschossdecken mit Deckenbalken mitsamt Unterzügen auf Säulen (Holz oder Eisen)</strong>, Dachwerke (Stuhlgerüst, Sparrenlage, aussteifende Hölzer), Treppenanlage Hauptgebäude, bauzeitliche Tür- und Fenstergewände</li>
+                <li>Erscheinungsbild: Putzbauten (Wiederherstellung der Putzfassaden unter Entfernung der Verkleidung beim Hauptbau), Ecklisenen und Gurtgesimse, Position der Öffnungen, Volumetrie mit Satteldach, Hierarchie Hauptbau / untergeordnete Anbauten</li>
+                <li>Ausstattung: Westbau-OG (Täfelungen, Türflügel, Parkett), historische Tür- und Fensterflügel Turbinengebäude</li>
+                <li>Umgebung: Vorplatz Süden als offene Freifläche</li>
+              </ul>
+              <p><strong>Nicht geschützt:</strong> Hausteil Vers.-Nr. 719 (Parz. 1798), Container/Unterstände, sämtliche Binnenwände (jung, reversibel), Zementestriche, Fassadenverkleidungen, und die <strong>Bausubstanz von 1996/97 (Dachwerk Hauptbau) ist nicht substanziell geschützt</strong>.</p>
+              <p><strong>Explizit erlaubt (Ziffer 3), das ist der Schlüssel für die Planung:</strong></p>
+              <ol>
+                <li>Eine <strong>sekundäre Tragkonstruktion durch moderne Einbauten (massive Binnenwände, Kern mit Treppenhaus) ist möglich</strong></li>
+                <li>Die <strong>Entlastung des historischen Treppenhauses durch ein zusätzliches Treppenhaus (z.B. für Fluchtwege) ist möglich</strong></li>
+                <li>Rückbau nicht geschützter Anbauten und Entfernung der Fassadenverkleidung: vorgängig Erhaltungs- und Massnahmenkonzept einreichen</li>
+                <li>(Teil-)Rückbau der eingeschossigen Hallen im Übergang zu Vers.-Nr. 719 ist zu prüfen, tendenziell erwünscht</li>
+              </ol>
+              <h4>Interpretation für die Eingriffstiefe</h4>
+              <p>Die Säulen, Unterzüge und Deckenbalken dürfen nicht entfernt oder ausgetauscht werden, aber die Verfügung verbietet weder Verkleidung noch ergänzende Tragelemente. Der Bestand selbst liefert den Präzedenzfall: EG bis 2. OG sind die Säulen seit 1997 brandschutzbedingt eingepackt, ab 3. OG teils frei. Eine Wiedereinpackung ist also verfügungskonform, das Sichtbarmachen wäre denkmalpflegerisch der Mehrwert.</p>
+              <p>Achtung Widerspruch im Text: "Dachwerke" stehen unter Schutz, gleichzeitig ist die 96/97er-Substanz nicht substanziell geschützt. Lesart: geschützt ist die Dachform/Konstruktionstypologie (und die bauzeitlichen Dachwerke der Anbauten), die Substanz des Hauptbau-Dachstuhls ist verhandelbar. Das ist mit der Gemeinde zu klären, eröffnet aber Spielraum für Dachgeschossausbau.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statik -->
+    <div class="acc">
+      <div class="acc-streifen streifen-rot"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Statik</span>
+          <span class="acc-kern">Klares Spinnerei-System mit drei Säulenreihen, aber die Tragreserven sind unbekannt und der bestehende Zementestrich frisst bereits Reserve.</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <h4>Tragsystem Bestand</h4>
+              <p>Das Hauptgebäude funktioniert als klassischer Spinnereibau: <strong>Lastabtragung über die massiven Umfassungswände (Längsfassaden) plus drei firstparallele innere Säulenreihen</strong> (Eichensäulen mit dorischem Kapitell, spätestens 1850er). Die Holzbalkendecken spannen quer dazu in vier Schiffen von Fassade zu Säulenreihe zu Säulenreihe. Die Unterzüge laufen längs über den Säulen, im Mittelabschnitt als Zangenkonstruktionen. Kraftfluss: Decke → Balken → Unterzug → Säule → gestapelt geschossweise bis auf das Fundament (nicht unterkellert). Aussteifung primär über die massiven Umfassungswände und das Treppenhaus.</p>
+              <h4>Kritische Punkte</h4>
+              <ul>
+                <li><strong>Säulenstösse geschossweise:</strong> Die Säulen stehen aufeinander, Druckpressung quer zur Faser an den Auflagerknoten (Balken/Unterzug zwischen Säulenfuss und -kopf) ist der typische Schwachpunkt solcher Bauten</li>
+                <li><strong>Bestehende Mehrlast:</strong> Zementestriche auf den Holzbalkendecken (seit Jahrzehnten) fressen einen unbekannten Teil der Tragreserve</li>
+                <li><strong>Nutzlasten:</strong> Wechsel von Lager/Gewerbe (oft hohe rechnerische Lasten, aber unbekannte effektive Auslegung von 1850) zu Wohnen (2 kN/m²) plus neue Aufbauten; die Reserve ist nicht dokumentiert, das Gutachten liefert keine Bemessung</li>
+                <li>Zustand der Balkenköpfe in den Umfassungswänden (Feuchte, Fäulnis) ist ungeprüft</li>
+              </ul>
+              <h4>Variante A: Sichtlassen + danebenliegende neue Tragstruktur</h4>
+              <p>Neue Stützen (Stahl oder BSH) unmittelbar neben den Bestandssäulen bzw. neue tragende Binnenwände übernehmen die Zusatzlasten der neuen Bodenaufbauten, der Bestand trägt nur noch sich selbst.</p>
+              <ul>
+                <li><strong>Machbarkeit:</strong> Gut, aber die neuen Lasten müssen bis ins Fundament. Da nicht unterkellert, sind neue Einzel- oder Streifenfundamente im EG nötig (Eingriff in Bodenplatte, unkritisch da nicht geschützt). Knifflig ist der Anschluss an die Decken: Die neuen Stützen müssen die Decken <strong>unter</strong> den bestehenden Balken abfangen oder neue Träger parallel zu den Unterzügen einziehen, ohne die geschützten Knoten zu verletzen</li>
+                <li><strong>Gewichtszunahme:</strong> Gering für den Bestand (das ist der Zweck), aber das Gesamtsystem wird schwerer (Fundamente, neue Träger)</li>
+                <li><strong>Flächenverlust:</strong> Spürbar, Doppelstützen oder zusätzliche Wandstärken; bei 2.5-Zimmer-Wohnungen mit 50 bis 70 m² wiegt jeder verlorene Quadratmeter</li>
+                <li><strong>Denkmalpflege:</strong> Sehr gut. Säulen bleiben sichtbar und unbelastet, Eingriff reversibel, entspricht exakt der in Ziffer 3 erlaubten "sekundären Tragkonstruktion"</li>
+              </ul>
+              <h4>Variante B: Einhausen mit brandschutzkonformer Umhüllung</h4>
+              <p>Bestand bleibt das primäre Tragwerk, Säulen und Unterzüge erhalten eine Kapselung (Gipsfaser, K30/K60 bzw. Bekleidung für R60).</p>
+              <ul>
+                <li><strong>Machbarkeit:</strong> Sehr gut, entspricht dem Status quo in EG bis 2. OG. Voraussetzung ist aber der <strong>statische Nachweis des Bestands für Wohnlasten plus neue Aufbauten</strong>, sonst trägt die Kapselung ein ungenügendes System</li>
+                <li><strong>Gewichtszunahme:</strong> Kapselung selbst minim (10 bis 20 kg/m Stütze); das Problem sind die Deckenaufbauten für Schallschutz, die in dieser Variante voll auf den Bestand gehen</li>
+                <li><strong>Flächenverlust:</strong> Minimal (Stützenquerschnitt + ca. 5 bis 8 cm umlaufend)</li>
+                <li><strong>Denkmalpflege:</strong> Konform, aber schwach. Die Substanz wird konserviert, der räumliche Zeugniswert (Säulenhalle) verschwindet hinter Plattenwerk. Genau das bedauert das Gutachten am Zustand der unteren Geschosse</li>
+              </ul>
+              <p><strong>Fazit Statik:</strong> Keine der Reinformen gewinnt. Die belastbare Lösung ist ein Hybrid: Bestand als Primärtragwerk belassen, wo die Reserve reicht (Nachweis über Probeöffnungen und Abbrandberechnung der massiven Eichenquerschnitte, die R30 bis R60 oft nativ erreichen), und gezielte Entlastung/Ertüchtigung nur dort, wo der Nachweis scheitert.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brandschutz -->
+    <div class="acc">
+      <div class="acc-streifen streifen-orange"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Brandschutz</span>
+          <span class="acc-kern">Gebäude mittlerer Höhe mit R60/EI60-Anforderung: Holztragwerk ist zulässig, ein neuer zentraler Fluchtwegkern ist die robuste Lösung.</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <h4>Einstufung (VKF 2015)</h4>
+              <p>Gesamthöhe ca. 22 m (Ansichten Rüpp), damit <strong>Gebäude mittlerer Höhe</strong> (über 11 m bis 30 m), Nutzung Wohnen. Holztragwerke sind seit BSV 2015 in dieser Kategorie zulässig.</p>
+              <h4>Anforderungen (Standardkonzept, baulich)</h4>
+              <ul>
+                <li>Tragwerk <strong>R60</strong>, brandabschnittsbildende Bauteile (Wohnungstrennwände und -decken) <strong>EI60</strong></li>
+                <li>Vertikale Fluchtwege: Treppenhäuser als eigene Brandabschnitte REI60, Türen EI30</li>
+                <li>Fluchtwegdistanz ab Wohnungstür: max. 35 m bei Zugang zu einem Treppenhaus über einen Korridor, Korridor als Fluchtweg EI30</li>
+                <li>Das bestehende Holztragwerk: Die massiven Eichensäulen und Unterzüge können R60 entweder über <strong>Abbrandnachweis</strong> (bei den vorhandenen grossen Querschnitten oft möglich, ggf. R30 nativ + Bekleidung für den Rest) oder über Kapselung erreichen. Die Holzbalkendecken erreichen REI60 praktisch immer nur mit Massnahmen (Beplankung unterseitig und/oder Aufbau oberseitig)</li>
+              </ul>
+              <h4>Fluchtwege konkret</h4>
+              <p>Das historische Treppenhaus Nord ist der erste vertikale Fluchtweg, darf aber gemäss Verfügung durch ein <strong>zusätzliches Treppenhaus entlastet</strong> werden. Bei ca. 42 m Gebäudelänge funktioniert rechnerisch ein einziger zentral gelegener Kern (max. ca. 21 m Korridorweg), aber: Das historische Treppenhaus liegt am nördlichen Ende, nicht zentral, und seine hölzerne Wangentreppe wird die Anforderungen an einen Fluchtweg (Brandabschnitt, Materialisierung) kaum ohne Kompromisse erfüllen.</p>
+              <p>Realistisch ist daher: <strong>ein neuer zentraler Fluchtwegkern</strong> (verfügungskonform als moderner Einbau), das historische Treppenhaus bleibt als sekundäre, nutzungsmässig entlastete Erschliessung erhalten. Aussenliegende Fluchttreppen an Nord- oder Westfassade wären möglich, kollidieren aber mit dem geschützten Erscheinungsbild (Putzfassade, Öffnungspositionen) und dem offen zu haltenden Vorplatz Süd; sie sind die zweite Wahl.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schallschutz -->
+    <div class="acc">
+      <div class="acc-streifen streifen-orange"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Schallschutz</span>
+          <span class="acc-kern">SIA 181 ist mit den Holzbalkendecken nur über ein mehrschaliges System erreichbar, der Gewichtstausch (Zementestrich raus, leichter Aufbau rein) entschärft die Statik.</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <h4>Mindestanforderungen SIA 181</h4>
+              <p><strong>Zwischen Wohnungen</strong> (fremde Nutzungseinheiten, mässige Lärmempfindlichkeit/Störung): Luftschall <strong>Di ≥ 52 dB</strong>, Trittschall <strong>L' ≤ 53 dB</strong>. Bei Stockwerkeigentum gelten zwingend die <strong>erhöhten Anforderungen</strong> (+3 dB Luftschall, also ≥ 55 dB, und L' ≤ 48 dB); bei Miete sind sie dringend empfohlen, da Holzbauten im Tieftonbereich kritisch sind.</p>
+              <h4>Holzbalkendecken Bestand</h4>
+              <p>Eine rohe Holzbalkendecke mit Zementüberzug liegt typischerweise bei L' um 65 bis 75 dB, also 15 bis 25 dB über dem Ziel. Nötig ist immer ein mehrschaliges System:</p>
+              <ol>
+                <li><strong>Oberseitig:</strong> Beschwerung (Splittschüttung gebunden, 60 bis 80 kg/m²) plus Trittschalldämmung plus schwimmender Estrich. Trocken (Fermacell-Estrichelemente, leichter, ca. 25 bis 35 mm) oder nass (Zementestrich, schwerer, akustisch besser)</li>
+                <li><strong>Unterseitig:</strong> Federnd abgehängte Decke (Federbügel/Direktschwingabhänger, 2x Gipsfaser), bringt 10 bis 15 dB und liefert gleichzeitig den EI60-Beitrag</li>
+                <li><strong>Flankenübertragung:</strong> Bei durchlaufenden Balken und Unterzügen über Wohnungstrennwände hinweg ist die Längsleitung das eigentliche Risiko; Trennwände müssen entkoppelt vor die Struktur gestellt werden</li>
+              </ol>
+              <p><strong>Der Zielkonflikt:</strong> Akustische Masse vs. Tragreserve. Der nasse, schwere Aufbau (120 bis 180 kg/m² zusätzlich) ist akustisch am sichersten, statisch am teuersten. Der leichte Trockenaufbau mit Schüttung (80 bis 110 kg/m²) plus konsequenter Federdecke ist der realistische Kompromiss, und der bestehende Zementestrich sollte dafür raus (Gewichtstausch statt Addition, Estrich ist nicht geschützt).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Erschliessung -->
+    <div class="acc">
+      <div class="acc-streifen streifen-gruen"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Erschliessung</span>
+          <span class="acc-kern">Der dreischiffige 42-m-Riegel mit 13 Achsen ist ideal für eine Mittelgang-Typologie mit einem zentralen Kern, 3-Achsen-Wohnungen treffen das 2.5-Zimmer-Zielband ohne Verbiegung des Bestands.</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <h4>Bestand</h4>
+              <p>Grossräumige, durch die drei Säulenreihen gegliederte Geschossflächen, dreischiffig in der Breite (ca. 14 bis 15 m), 13 Fensterachsen Süd (Achsmass ca. 3.2 bis 3.3 m), zweiseitige Befensterung Süd/Nord. Erschliessung heute ausschliesslich über den Treppenhausanbau Nord. Die Rüpp-Studie 2022 zeigt, dass eine Wohnnutzung mit ca. 14 Wohnungen EG und je ca. 13 bis 15 in den OGs grundsätzlich layoutbar ist, allerdings mit verschachtelten Grundrissen und langen internen Fluren.</p>
+              <h4>Potenzial für 2.5 Zimmer / 50 bis 70 m²</h4>
+              <ul>
+                <li><strong>Mittelgang-Typologie:</strong> Korridor im Mittelschiff (entlang einer Säulenreihe), Wohnungen beidseitig nach Süd bzw. Nord. Wohnungstiefe ca. 6.0 bis 6.3 m (Fassade bis Korridorwand), Wohnungsbreite <strong>3 Fensterachsen ≈ 9.7 m</strong> ergibt ca. 58 bis 62 m², exakt das Zielband. 2 Achsen (6.5 m breit, ca. 40 m²) wäre 1.5-Zi, 4 Achsen 3.5-Zi; das Raster skaliert sauber</li>
+                <li>Die Säulenreihen bleiben dabei <strong>innerhalb der Wohnungen</strong> sichtbar (Reihe Süd und Nord) bzw. in der Korridorwand integriert (Mittelreihe), kein Konflikt mit dem Schutz</li>
+                <li><strong>Ein neuer zentraler Kern</strong> (Treppe + Lift, Achse 7 von 13) erschliesst alles mit Korridorwegen unter 21 m, ein einziger Fluchtwegkern genügt rechnerisch; das historische Treppenhaus Nord bleibt als Zweiterschliessung/Komfortzugang und Adresse</li>
+                <li>Nasszellen und Küchen als vorgefertigte Zellen entlang des Korridors (innenliegend, mechanisch entlüftet), die Fensterachsen bleiben den Wohn- und Schlafräumen</li>
+                <li>Knappe lichte Höhen (OG1/OG4 ca. 2.50 m roh) limitieren die Deckenaufbauten: oben leicht bauen, Federdecke flach halten (Ziel Gesamtverlust ≤ 20 bis 25 cm), kantonale Mindesthöhe Wohnen bleibt einzuhalten</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stützenraster -->
+    <div class="acc">
+      <div class="acc-streifen streifen-gruen"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Stützenraster</span>
+          <span class="acc-kern">Das wirtschaftliche Raster ist das vorhandene: Trennwände auf n × 3.25 m, neue massive Wände wirken dreifach als Tragwerk, Brandabschnitt und Schallschutz.</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <p>Das wirtschaftliche Raster ist das <strong>vorhandene</strong>: Fensterachsen ca. 3.25 m längs, Säulenreihen ca. 4.5/4.5/4.5 m quer. Daraus folgt die Planungsregel:</p>
+              <ul>
+                <li><strong>Querraster (Wohnungstrennwände): n × 3.25 m</strong>, Standard 3 Achsen (9.75 m), kein Trennwandanschluss auf Fensterpfeiler-Zwischenräume</li>
+                <li><strong>Längsraster:</strong> Korridorwände parallel zu den Säulenreihen, Trennwände stossen an Unterzüge (durchlaufende akustische Ebene unter dem Unterzug nötig)</li>
+                <li>Neue tragende Elemente (falls Variante Sekundärstruktur) folgen demselben Raster: massive Wohnungstrennwände alle 3 Achsen wirken dreifach als Tragwerk, Brandabschnitt EI60 und Schallschutzwand, das ist die wirtschaftlichste Mehrfachnutzung und exakt das, was die Verfügung in Ziffer 3 erlaubt</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+  </section>
+
+  <!-- ================= DIAGRAMME ================= -->
+  <section>
+    <div class="section-head reveal">
+      <h2>Diagramme</h2>
+      <div class="section-sub">Schematische Darstellungen, nicht massstäblich</div>
+    </div>
+    <div class="diagramme-grid">
+
+      <!-- Querschnitt -->
+      <div class="diagramm animate-on-scroll">
+        <h3>Querschnitts-Schema Tragwerk</h3>
+        <div class="d-sub">Hauptgebäude: Umfassungswände + drei Säulenreihen, Holzbalkendecken quer gespannt</div>
+        <svg viewBox="0 0 520 420" role="img" aria-label="Schematischer Gebäudequerschnitt mit drei Säulenreihen">
+          <!-- Fundament -->
+          <rect class="draw-fade" x="40" y="385" width="440" height="14" fill="#c9c9cc"/>
+          <text class="fade-in-txt d1" x="260" y="414" font-size="11" fill="#a1a1a6" text-anchor="middle">Fundament (nicht unterkellert)</text>
+          <!-- Umfassungswände -->
+          <rect class="draw-fade" x="48" y="95" width="18" height="290" fill="#1d1d1f"/>
+          <rect class="draw-fade" x="454" y="95" width="18" height="290" fill="#1d1d1f"/>
+          <!-- Geschossdecken (5 Ebenen) -->
+          <g fill="#c9c9cc">
+            <rect class="draw-fade" x="66" y="150" width="388" height="9"/>
+            <rect class="draw-fade" x="66" y="208" width="388" height="9"/>
+            <rect class="draw-fade" x="66" y="266" width="388" height="9"/>
+            <rect class="draw-fade" x="66" y="324" width="388" height="9"/>
+          </g>
+          <!-- Säulenreihen (3) in Dost-Rot, geschossweise gestapelt -->
+          <g fill="#eb736e">
+            <!-- Reihe 1 -->
+            <rect class="draw-fade" x="153" y="159" width="11" height="49"/>
+            <rect class="draw-fade" x="153" y="217" width="11" height="49"/>
+            <rect class="draw-fade" x="153" y="275" width="11" height="49"/>
+            <rect class="draw-fade" x="153" y="333" width="11" height="52"/>
+            <rect class="draw-fade" x="153" y="104" width="11" height="46"/>
+            <!-- Reihe 2 -->
+            <rect class="draw-fade" x="254" y="159" width="11" height="49"/>
+            <rect class="draw-fade" x="254" y="217" width="11" height="49"/>
+            <rect class="draw-fade" x="254" y="275" width="11" height="49"/>
+            <rect class="draw-fade" x="254" y="333" width="11" height="52"/>
+            <rect class="draw-fade" x="254" y="104" width="11" height="46"/>
+            <!-- Reihe 3 -->
+            <rect class="draw-fade" x="355" y="159" width="11" height="49"/>
+            <rect class="draw-fade" x="355" y="217" width="11" height="49"/>
+            <rect class="draw-fade" x="355" y="275" width="11" height="49"/>
+            <rect class="draw-fade" x="355" y="333" width="11" height="52"/>
+            <rect class="draw-fade" x="355" y="104" width="11" height="46"/>
+          </g>
+          <!-- Kapitelle -->
+          <g fill="#eb736e">
+            <rect class="draw-fade" x="149" y="150" width="19" height="6"/><rect class="draw-fade" x="250" y="150" width="19" height="6"/><rect class="draw-fade" x="351" y="150" width="19" height="6"/>
+            <rect class="draw-fade" x="149" y="208" width="19" height="6"/><rect class="draw-fade" x="250" y="208" width="19" height="6"/><rect class="draw-fade" x="351" y="208" width="19" height="6"/>
+            <rect class="draw-fade" x="149" y="266" width="19" height="6"/><rect class="draw-fade" x="250" y="266" width="19" height="6"/><rect class="draw-fade" x="351" y="266" width="19" height="6"/>
+            <rect class="draw-fade" x="149" y="324" width="19" height="6"/><rect class="draw-fade" x="250" y="324" width="19" height="6"/><rect class="draw-fade" x="351" y="324" width="19" height="6"/>
+          </g>
+          <!-- Dach -->
+          <polyline class="draw-line" points="40,100 260,30 480,100" fill="none" stroke="#1d1d1f" stroke-width="4"/>
+          <line class="draw-fade" x1="66" y1="98" x2="454" y2="98" stroke="#c9c9cc" stroke-width="7"/>
+          <text class="fade-in-txt d1" x="260" y="16" font-size="11" fill="#a1a1a6" text-anchor="middle">Dachwerk 1996/97 (nicht substanziell geschützt)</text>
+          <!-- Schiff-Beschriftung -->
+          <g font-size="10" fill="#a1a1a6" text-anchor="middle" class="fade-in-txt d2">
+            <text x="110" y="200">Schiff 1</text>
+            <text x="209" y="200">Schiff 2</text>
+            <text x="310" y="200">Schiff 3</text>
+            <text x="411" y="200">Schiff 4</text>
+          </g>
+          <!-- Pfeil Lastabtrag -->
+          <g stroke="#1d1d1f" stroke-width="1.5" fill="none" class="fade-in-txt d3">
+            <line x1="500" y1="120" x2="500" y2="370"/>
+            <polygon points="495,370 505,370 500,382" fill="#1d1d1f" stroke="none"/>
+          </g>
+          <text class="fade-in-txt d3" x="500" y="110" font-size="9.5" fill="#1d1d1f" text-anchor="middle">Last</text>
+        </svg>
+        <div class="svg-legende">
+          <span><span class="leg-swatch" style="background:#eb736e"></span> Holzsäulenreihen, Eiche, geschützt</span>
+          <span><span class="leg-swatch" style="background:#c9c9cc"></span> Holzbalkendecken mit Unterzügen, geschützt</span>
+          <span><span class="leg-swatch" style="background:#1d1d1f"></span> Umfassungswände massiv, geschützt</span>
+        </div>
+      </div>
+
+      <!-- Schallschutz -->
+      <div class="diagramm animate-on-scroll">
+        <h3>Schallschutz: Trittschall L' in dB</h3>
+        <div class="d-sub">Tiefere Werte sind besser. Istwert liegt 15 bis 25 dB über dem Ziel.</div>
+        <svg viewBox="0 0 520 282" role="img" aria-label="Balkendiagramm Trittschallwerte gegenüber SIA-181-Zielwerten">
+          <!-- Gitterlinien -->
+          <g stroke="#e5e5e7" stroke-width="1">
+            <line x1="155" y1="25" x2="155" y2="235"/>
+            <line x1="270" y1="25" x2="270" y2="235"/>
+            <line x1="385" y1="25" x2="385" y2="235"/>
+            <line x1="500" y1="25" x2="500" y2="235"/>
+          </g>
+          <!-- Achsen -->
+          <line x1="40" y1="25" x2="40" y2="235" stroke="#1d1d1f" stroke-width="1.5"/>
+          <line x1="40" y1="235" x2="500" y2="235" stroke="#1d1d1f" stroke-width="1.5"/>
+          <!-- Skala (0 bis 80 dB auf 460px) -->
+          <g font-size="10" fill="#a1a1a6" text-anchor="middle">
+            <text x="40" y="252">0</text>
+            <text x="155" y="252">20</text>
+            <text x="270" y="252">40</text>
+            <text x="385" y="252">60</text>
+            <text x="500" y="252">80 dB</text>
+          </g>
+          <!-- Istwert ~70 dB -->
+          <text class="fade-in-txt d1" x="40" y="45" font-size="11.5" fill="#1d1d1f" text-anchor="start">Istwert Holzbalkendecke</text>
+          <rect class="bar-grow d1" x="40" y="52" width="402" height="30" rx="6" fill="#eb736e"/>
+          <text class="fade-in-txt d1" x="434" y="72" font-size="12" fill="#FFFFFF" text-anchor="end" font-weight="bold">~70 dB</text>
+          <!-- Lücken-Markierung -->
+          <g stroke="#1d1d1f" stroke-width="1.2" fill="none" class="fade-in-txt d2">
+            <line x1="345" y1="97" x2="442" y2="97"/>
+            <line x1="345" y1="92" x2="345" y2="102"/>
+            <line x1="442" y1="92" x2="442" y2="102"/>
+          </g>
+          <text class="fade-in-txt d2" x="350" y="112" font-size="10" fill="#1d1d1f" text-anchor="start">Lücke 15 bis 25 dB</text>
+          <!-- SIA Standard 53 dB -->
+          <text class="fade-in-txt d2" x="40" y="115" font-size="11.5" fill="#1d1d1f" text-anchor="start">Ziel SIA 181 Standard</text>
+          <rect class="bar-grow d2" x="40" y="122" width="305" height="30" rx="6" fill="#3f9d6e"/>
+          <text class="fade-in-txt d2" x="337" y="142" font-size="12" fill="#FFFFFF" text-anchor="end" font-weight="bold">≤ 53 dB</text>
+          <!-- SIA erhöht 48 dB -->
+          <text class="fade-in-txt d3" x="40" y="185" font-size="11.5" fill="#1d1d1f" text-anchor="start">Ziel SIA 181 erhöht</text>
+          <rect class="bar-grow d3" x="40" y="192" width="276" height="30" rx="6" fill="#3f9d6e"/>
+          <text class="fade-in-txt d3" x="308" y="212" font-size="12" fill="#FFFFFF" text-anchor="end" font-weight="bold">≤ 48 dB</text>
+          <!-- Fussnote -->
+          <text class="fade-in-txt d3" x="40" y="274" font-size="10.5" fill="#a1a1a6">Massnahme: Schüttung + schwimmender Estrich + federnd abgehängte Decke</text>
+        </svg>
+      </div>
+
+      <!-- Grundriss -->
+      <div class="diagramm breit animate-on-scroll">
+        <h3>Grundriss-Schema Regelgeschoss (Lösung 1)</h3>
+        <div class="d-sub">13 Achsen à ca. 3.25 m, Mittelgang, neuer Kern bei Achse 7, je 3 Wohnungen Süd und Nord plus 1.5-Zi am Kern</div>
+        <svg viewBox="0 0 980 360" role="img" aria-label="Schematischer Regelgeschoss-Grundriss mit Mittelgang und zentralem Kern">
+          <!-- Aussenkontur -->
+          <rect class="draw-line" x="50" y="60" width="845" height="240" fill="#FFFFFF" stroke="#1d1d1f" stroke-width="5"/>
+          <!-- Historisches Treppenhaus Nord (Anbau oben) -->
+          <rect class="draw-fade" x="115" y="22" width="65" height="38" fill="#f5f5f7" stroke="#1d1d1f" stroke-width="2.5"/>
+          <text class="fade-in-txt d1" x="147" y="14" font-size="10.5" fill="#a1a1a6" text-anchor="middle">Hist. Treppenhaus (sekundär)</text>
+          <!-- Achsraster: 13 Felder à 65px -->
+          <g stroke="#e5e5e7" stroke-width="1" class="fade-in-txt d1">
+            <line x1="115" y1="60" x2="115" y2="300"/><line x1="180" y1="60" x2="180" y2="300"/>
+            <line x1="245" y1="60" x2="245" y2="300"/><line x1="310" y1="60" x2="310" y2="300"/>
+            <line x1="375" y1="60" x2="375" y2="300"/><line x1="440" y1="60" x2="440" y2="300"/>
+            <line x1="505" y1="60" x2="505" y2="300"/><line x1="570" y1="60" x2="570" y2="300"/>
+            <line x1="635" y1="60" x2="635" y2="300"/><line x1="700" y1="60" x2="700" y2="300"/>
+            <line x1="765" y1="60" x2="765" y2="300"/><line x1="830" y1="60" x2="830" y2="300"/>
+          </g>
+          <!-- Achsnummern -->
+          <g font-size="9.5" fill="#a1a1a6" text-anchor="middle" class="fade-in-txt d1">
+            <text x="82" y="318">1</text><text x="147" y="318">2</text><text x="212" y="318">3</text>
+            <text x="277" y="318">4</text><text x="342" y="318">5</text><text x="407" y="318">6</text>
+            <text x="472" y="318">7</text><text x="537" y="318">8</text><text x="602" y="318">9</text>
+            <text x="667" y="318">10</text><text x="732" y="318">11</text><text x="797" y="318">12</text>
+            <text x="862" y="318">13</text>
+          </g>
+          <!-- Korridor Mittelschiff -->
+          <rect class="draw-fade" x="50" y="160" width="845" height="40" fill="#f5f5f7"/>
+          <text class="fade-in-txt d2" x="260" y="184" font-size="11" fill="#a1a1a6" text-anchor="middle">Korridor (Fluchtweg, &lt; 21 m je Richtung)</text>
+          <!-- Kern bei Achse 7 -->
+          <rect class="draw-fade" x="440" y="120" width="65" height="120" fill="#eb736e"/>
+          <text class="fade-in-txt d2" x="472" y="175" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Kern</text>
+          <text class="fade-in-txt d2" x="472" y="189" font-size="9" fill="#FFFFFF" text-anchor="middle">Treppe+Lift</text>
+          <!-- Wohnungstrennwände (alle 3 Achsen): Achsen 3=245, Kern, 10=700 -->
+          <g stroke="#1d1d1f" stroke-width="3.5" class="fade-in-txt d2">
+            <line x1="245" y1="60" x2="245" y2="160"/><line x1="245" y1="200" x2="245" y2="300"/>
+            <line x1="700" y1="60" x2="700" y2="160"/><line x1="700" y1="200" x2="700" y2="300"/>
+            <line x1="440" y1="60" x2="440" y2="120"/><line x1="505" y1="60" x2="505" y2="120"/>
+            <line x1="440" y1="240" x2="440" y2="300"/><line x1="505" y1="240" x2="505" y2="300"/>
+          </g>
+          <!-- Wohnungslabels -->
+          <g font-size="11.5" fill="#1d1d1f" text-anchor="middle" font-weight="bold" class="fade-in-txt d3">
+            <text x="147" y="105">2.5 Zi Nord</text>
+            <text x="342" y="105">2.5 Zi Nord</text>
+            <text x="797" y="105">2.5 Zi Nord</text>
+            <text x="147" y="255">2.5 Zi Süd</text>
+            <text x="342" y="255">2.5 Zi Süd</text>
+            <text x="602" y="105">1.5 Zi</text>
+            <text x="602" y="255">2.5 Zi Süd</text>
+            <text x="797" y="255">2.5 Zi Süd</text>
+          </g>
+          <g font-size="9.5" fill="#a1a1a6" text-anchor="middle" class="fade-in-txt d3">
+            <text x="147" y="120">~58-62 m²</text>
+            <text x="342" y="120">~58-62 m²</text>
+            <text x="797" y="120">~58-62 m²</text>
+            <text x="602" y="120">~40 m²</text>
+          </g>
+          <!-- Säulenreihen als Punkte (3 Reihen längs) -->
+          <g fill="#eb736e" class="fade-in-txt d3">
+            <!-- Reihe Nord y=125 -->
+            <circle cx="115" cy="125" r="5"/><circle cx="180" cy="125" r="5"/><circle cx="245" cy="125" r="5"/><circle cx="310" cy="125" r="5"/><circle cx="375" cy="125" r="5"/><circle cx="570" cy="125" r="5"/><circle cx="635" cy="125" r="5"/><circle cx="700" cy="125" r="5"/><circle cx="765" cy="125" r="5"/><circle cx="830" cy="125" r="5"/>
+            <!-- Reihe Mitte y=160 (in Korridorwand) -->
+            <circle cx="115" cy="160" r="5"/><circle cx="180" cy="160" r="5"/><circle cx="245" cy="160" r="5"/><circle cx="310" cy="160" r="5"/><circle cx="375" cy="160" r="5"/><circle cx="570" cy="160" r="5"/><circle cx="635" cy="160" r="5"/><circle cx="700" cy="160" r="5"/><circle cx="765" cy="160" r="5"/><circle cx="830" cy="160" r="5"/>
+            <!-- Reihe Süd y=235 -->
+            <circle cx="115" cy="235" r="5"/><circle cx="180" cy="235" r="5"/><circle cx="245" cy="235" r="5"/><circle cx="310" cy="235" r="5"/><circle cx="375" cy="235" r="5"/><circle cx="570" cy="235" r="5"/><circle cx="635" cy="235" r="5"/><circle cx="700" cy="235" r="5"/><circle cx="765" cy="235" r="5"/><circle cx="830" cy="235" r="5"/>
+          </g>
+          <!-- Süd/Nord-Markierung -->
+          <text class="fade-in-txt d3" x="472" y="345" font-size="11" fill="#a1a1a6" text-anchor="middle">Südfassade, Vorplatz (offen zu halten)</text>
+        </svg>
+        <div class="svg-legende">
+          <span><span class="leg-swatch rund" style="background:#eb736e"></span> Bestandssäulen, geschützt, sichtbar in Wohnung bzw. integriert in Korridorwand</span>
+          <span><span class="leg-swatch" style="background:#eb736e"></span> Neuer Fluchtwegkern</span>
+          <span><span class="leg-swatch linie"></span> Massive Trennwand (n × 3.25 m)</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= RISIKOLISTE ================= -->
+  <section>
+    <div class="section-head reveal">
+      <h2>Risikoliste / offene Fragen nach Fachplaner</h2>
+    </div>
+    <div class="legende reveal">
+      <span><span class="leg-block" style="background:#eb736e"></span> kritisch, früh klären</span>
+      <span><span class="leg-block" style="background:#e2a23e"></span> offen, im Vorprojekt klären</span>
+    </div>
+
+    <div class="reveal-stagger">
+
+    <div class="acc risiko-acc">
+      <div class="acc-streifen streifen-rot"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Bauingenieur</span>
+          <span class="acc-kern">5 offene Punkte, Tragreserven sind das Kernrisiko des Projekts</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <div class="risiko-punkt"><span class="status-punkt sp-rot"></span><span>Effektive Tragreserven Decken/Unterzüge/Säulen: Probeöffnungen, Holzqualität, Querschnitte, Bemessung auf 2.0 kN/m² + Aufbauten</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-rot"></span><span>Zustand Balkenköpfe in den Umfassungswänden und der Säulenknoten: Querdruck, Fäulnis, Insekten</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Fundation: Tragfähigkeit unter den Säulenstapeln und unter neuen Kern-/Wandlasten, Baugrund (Tössnähe, Hochwasser/Grundwasser)</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Aussteifungskonzept nach Entfernung heutiger Binnenwände, Beitrag neuer Trennwände</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Erdbebenertüchtigung (SIA 269/8): Nachweisniveau und Massnahmenumfang</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc risiko-acc">
+      <div class="acc-streifen streifen-orange"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Brandschutzplaner</span>
+          <span class="acc-kern">5 offene Punkte, Einkern-Konzept und Abbrandnachweis sind entscheidend</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <div class="risiko-punkt"><span class="status-punkt sp-rot"></span><span>Abbrandnachweis R60 für Eichensäulen/Unterzüge: erreichbar nativ oder Restbekleidung nötig?</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-rot"></span><span>Akzeptanz Einkern-Konzept (35-m-Nachweis) vs. Forderung nach zweitem vertikalem Fluchtweg durch die Behörde</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Rolle des historischen Treppenhauses: nutzbarer zweiter Fluchtweg (Ertüchtigung Holztreppe?) oder nur Komforterschliessung</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Brandabschnittsbildung bei durchlaufenden Unterzügen/Balken über Trennwände: Detailnachweise EI60</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Anforderungen DG (96/97er Dachstuhl) bei Wohnausbau</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc risiko-acc">
+      <div class="acc-streifen streifen-rot"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Denkmalpflege</span>
+          <span class="acc-kern">5 offene Punkte, Deckendurchbrüche für den neuen Kern sind der heikelste Verhandlungspunkt</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Klärung Schutzstatus Dachwerk Hauptbau: Form geschützt, Substanz 96/97 verhandelbar? Spielraum für DG-Ausbau und Belichtung</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Umfang des geforderten Erhaltungs- und Massnahmenkonzepts (Fassadenverkleidung, Putzwiederherstellung, Fensterteilung) und Kostenfolge</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-rot"></span><span>Akzeptanz neuer Deckendurchbrüche für den zentralen Kern (Eingriff in geschützte Geschossdecken!): der heikelste Punkt von Lösung 1, früh zu verhandeln</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Anforderungen an sichtbare vs. gekapselte Säulen je Geschoss; Erwartung an Freilegungen</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Umgang mit Westbau-OG (geschützte Ausstattung) und Turbinengebäude innerhalb des Wohnkonzepts</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc risiko-acc">
+      <div class="acc-streifen streifen-rot"></div>
+      <div class="acc-body">
+        <button class="acc-kopf" onclick="toggleAcc(this)">
+          <span class="acc-titel">Planungsrecht</span>
+          <span class="acc-kern">2 offene Punkte, die Zonenkonformität ist Voraussetzung für alles Weitere</span>
+          <span class="acc-pfeil">▸</span>
+        </button>
+        <div class="acc-inhalt-outer">
+          <div class="acc-inhalt">
+            <div class="acc-inhalt-inner">
+              <div class="risiko-punkt"><span class="status-punkt sp-rot"></span><span>Zonenkonformität Wohnen in der Gewerbezone: Weg über Umzonung, Gestaltungsplan oder laufende BZO-Teilrevision; Inhalt der Teilrevision 2025 (Vorwirkung!) beschaffen</span></div>
+              <div class="risiko-punkt"><span class="status-punkt sp-orange"></span><span>Parkierungsnachweis (1 PP/80 m² Wohnfläche) und Spiel-/Ruheflächen 15% auf der engen Parzelle 1799</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Dost Architektur GmbH · Finsterwaldstrasse 109 · 8200 Schaffhausen · Interne Analyse, Stand Juni 2026 · Grundlagen: Schutzverfügung 30.08.2023, Gutachten IBID 01/2022, BZO Rorbas 2016, ÖREB-Auszug 10.03.2026
+</footer>
+
+<script>
+  // Karte
+  var map = L.map('map', {scrollWheelZoom:false}).setView([47.534177, 8.578181], 17);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap-Mitwirkende'
+  }).addTo(map);
+  L.marker([47.534177, 8.578181]).addTo(map)
+    .bindPopup('Spinnerei Tössstrasse 39, 8427 Rorbas');
+
+  // Lösungskarten-Toggle
+  function toggleDetails(btn, id){
+    var outer = document.getElementById(id+'-outer');
+    var offen = outer.classList.toggle('offen');
+    btn.classList.toggle('aktiv', offen);
+    btn.textContent = offen ? 'Details ausblenden' : 'Details einblenden';
+  }
+
+  // Accordion-Toggle
+  function toggleAcc(btn){
+    btn.closest('.acc').classList.toggle('offen');
+  }
+
+  // Scroll reveal
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:0.14, rootMargin:'0px 0px -6% 0px'});
+
+  document.querySelectorAll('.reveal, .reveal-stagger, .diagramm.animate-on-scroll').forEach(function(el){
+    io.observe(el);
+  });
+</script>
+
+</body>
+</html>
